@@ -142,3 +142,49 @@ fn about_copy_button_puts_the_version_info_on_the_clipboard() {
 
 /// A nightly's version string, which differs from the release version in `Cargo.toml`.
 const NIGHTLY: &str = "0.22.0-nightly.20261129.17.1.gabcdef012345";
+
+#[test]
+fn community_button_off_hides_the_top_bar_button_and_the_home_card() {
+    let mut h = harness(|_| {});
+    assert!(h.state().show_community_button);
+    h.get_by_label("Discord");
+    h.get_by_role_and_label(egui::accesskit::Role::Group, "Join the ArtCraft community");
+
+    h.state_mut().open_preferences();
+    h.run_steps(4);
+    let label = "Show the community button in the title bar";
+    h.get_by(|node| !node.is_hidden() && node.role() != egui::accesskit::Role::Label && node.label().as_deref() == Some(label)).scroll_to_me();
+    h.run_steps(3);
+    h.get_by(|node| !node.is_hidden() && node.role() != egui::accesskit::Role::Label && node.label().as_deref() == Some(label)).click();
+    h.run_steps(3);
+    h.key_press(egui::Key::Escape);
+    h.run_steps(3);
+
+    assert!(!h.state().show_community_button);
+    assert!(h.query_by_label("Discord").is_none());
+    assert!(h.query_by_label("Join the ArtCraft community").is_none());
+
+    let ctx = h.ctx.clone();
+    assert!(h.state_mut().execute(&ctx, "help.discord"));
+    let opened = crate::support::step_collecting_urls(&mut h, 2);
+    assert_eq!(opened, vec![pdfcraft_engine::links::DISCORD]);
+
+    let snapshot = h.state().settings_snapshot();
+    let mut restored = crate::control::new_app();
+    restored.apply_settings(&snapshot);
+    assert!(!restored.show_community_button);
+
+    let (legacy, errors) = pdfcraft_ui_egui::settings::import_json(r#"{"show_community_button": false}"#);
+    assert!(errors.is_empty());
+    let mut from_legacy = crate::control::new_app();
+    from_legacy.apply_settings(&legacy);
+    assert!(!from_legacy.show_community_button);
+
+    h.state_mut().set_option(&ctx, "community-button", "true").unwrap();
+    h.run_steps(2);
+    assert!(h.state().show_community_button);
+    h.get_by_label("Discord");
+    h.get_by_role_and_label(egui::accesskit::Role::Group, "Join the ArtCraft community");
+
+    assert_eq!(h.state_mut().set_option(&ctx, "community-button", "maybe"), Err("community-button must be true or false".into()));
+}

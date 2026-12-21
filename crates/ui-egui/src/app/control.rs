@@ -493,6 +493,13 @@ impl PdfCraftApp {
                     _ => return Err("signature-badges must be true or false".into()),
                 };
             }
+            ("community-button", _) => {
+                self.show_community_button = match value {
+                    "true" => true,
+                    "false" => false,
+                    _ => return Err("community-button must be true or false".into()),
+                };
+            }
             ("system-title-bar", _) => {
                 self.title_bar_choice = match value {
                     "true" => craft::window::policy::TitleBarPref::System,

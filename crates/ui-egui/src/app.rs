@@ -401,6 +401,7 @@ impl PdfCraftApp {
             metal_fullscreen: MetalFullscreen::default(),
             show_secured_notice: true,
             show_signature_badges: true,
+            show_community_button: true,
             text_links: true,
             selection_footer_percent: 0,
             always_default_view: false,

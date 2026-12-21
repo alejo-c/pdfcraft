@@ -27,6 +27,7 @@ pub struct Layout {
     pub last_update_prompt_day: Option<(i64, u32, u32)>,
     pub show_secured_notice: Option<bool>,
     pub show_signature_badges: Option<bool>,
+    pub show_community_button: Option<bool>,
     pub text_links: Option<bool>,
     pub selection_footer_percent: Option<u8>,
     /// JSON text: the pinned folders.
@@ -636,6 +637,7 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
             last_update_prompt_day: None, // Older releases did not record when the prompt appeared.
             show_secured_notice: r.bool("show_secured_notice"),
             show_signature_badges: r.bool("show_signature_badges"),
+            show_community_button: r.bool("show_community_button"),
             text_links: r.bool("text_links"),
             selection_footer_percent: r.typed("selection_footer_percent"),
             pinned_folders: r.text("pinned_folders"),
